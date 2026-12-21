@@ -32,7 +32,7 @@
  <symbol id="i-up" viewBox="0 0 24 24"><path d="m7 15 5-5 5 5"/></symbol>
 </svg>
 <main id="play" aria-label="Jelajah Pageraji">
- <canvas id="view" aria-label="Dunia 3D Pageraji. Gunakan tombol WASD, tombol panah atau joystick."></canvas>
+ <canvas id="view" tabindex="-1" aria-label="Dunia 3D Pageraji. Gunakan tombol WASD, tombol panah atau joystick."></canvas>
  <div class="vignette"></div>
  <div class="top">
   <div class="identity"><img src="./icon.svg" width="46" height="46" alt=""><div><h1>Pageraji <span>Walk</span></h1><div class="place"><span id="roadName">Jl. Gedong Papak</span> · Banyumas</div></div></div>
@@ -72,8 +72,9 @@
   <div class="panoBar">
    <span id="svLabel"><svg><use href="#i-street"/></svg> Panorama asli</span>
    <select id="stop" aria-label="Titik awal panorama"></select>
-   <a id="openMap" target="_blank" rel="noopener"><span>Google Maps</span><svg><use href="#i-open"/></svg></a>
-   <button id="back"><svg><use href="#i-walk"/></svg>Kembali ke 3D</button>
+   <a id="openMap" aria-label="Buka panorama di Google Maps" target="_blank" rel="noopener"><span>Google Maps</span><svg><use href="#i-open"/></svg></a>
+   <button id="couple"><svg><use href="#i-walk"/></svg><span>Ikuti karakter</span></button>
+   <button id="back">Kembali ke 3D</button>
   </div>
  </section>
  <div class="loader"><img src="./icon.svg" alt="" width="60" height="60"><strong>Pageraji Walk</strong><div class="progress"><i></i></div><small id="progressLabel">Menyiapkan jalan…</small></div>
@@ -84,7 +85,7 @@
  <div class="row"><svg><use href="#i-walk"/></svg><p><b>Berjalan dan berlari</b>Geser joystick atau tekan WASD / panah. Tekan tombol lari di HP atau tahan Shift. Ketuk jalan untuk menuju titik itu.</p></div>
  <div class="row"><svg><use href="#i-eye"/></svg><p><b>Melihat sekeliling</b>Geser layar untuk memutar kamera. Cubit dengan dua jari atau gulir untuk mengatur jarak. Tombol mata atau C mengganti sudut pandang.</p></div>
  <div class="row"><svg><use href="#i-locate"/></svg><p><b>Pilih lokasi</b>Ketuk peta kecil untuk lompat ke ruas lain. Tekan tombol bidik atau R untuk kembali ke pertigaan.</p></div>
- <div class="row"><svg><use href="#i-street"/></svg><p><b>Melihat foto asli</b>Street View membuka panorama Google terdekat dari tujuh titik. Gerakan di dalam foto terpisah dari karakter. Batas 100 m berlaku di mode 3D.</p></div>
+ <div class="row"><svg><use href="#i-street"/></svg><p><b>Melihat foto asli</b>Street View membuka panorama Google terdekat dari tujuh titik. Pilih <strong>Ikuti karakter</strong> untuk melihat keduanya sekaligus. Foto berganti saat karakter mendekati titik berikutnya. Bergerak di foto tidak memindahkan karakter. Batas 100 m berlaku di mode 3D.</p></div>
  <p class="caption">Model 3D adalah ilustrasi berdasarkan data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Bangunan dan vegetasi diperkirakan.</p>
  <button class="primary close">Lanjutkan</button>
 </dialog>

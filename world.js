@@ -33,7 +33,7 @@ export async function createWorld(canvas,loading) {
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.047,610);
  let scale=Math.min(small?1.36:1.48,devicePixelRatio);
  function resize(){
-  const w=innerWidth,h=innerHeight;
+  const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
   camera.fov=w>h*1.85?55:w>h?56:64;camera.aspect=w/h;camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(scale,Math.sqrt(2260000/(w*h))));
   renderer.setSize(w,h,false)
@@ -80,7 +80,8 @@ export async function createWorld(canvas,loading) {
  const ray=new T.Raycaster(),marker=new T.Mesh(new T.CircleGeometry(.26,32),new T.MeshBasicMaterial({color:'#ff8147',transparent:true,opacity:.85,side:T.DoubleSide}));
  marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
  function pick(x,y){
-  ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);
+  const rect=canvas.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2),camera);
   const d=ray.ray.direction,o=ray.ray.origin;
   const len=(height(o.x,o.z)+.035-o.y)/(d.y-height(d.x,d.z));
   if(!Number.isFinite(len)||len<=.1||len>60)return null;

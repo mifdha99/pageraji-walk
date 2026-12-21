@@ -75,13 +75,21 @@ $('stop').onchange=()=>showStreet(+$('stop').value);
 function street(on) {
  if(!on&&!world){location.reload();return}
  mode=on?'street':'walk';body.dataset.mode=mode;
- stop();hush(on);$('explore').setAttribute('aria-pressed',!on);$('real').setAttribute('aria-pressed',on);
+ stop();hush(on);$('stop').disabled=false;$('couple').querySelector('span').textContent='Ikuti karakter';$('explore').setAttribute('aria-pressed',!on);$('real').setAttribute('aria-pressed',on);
  document.querySelector('.viewer').hidden=!on;
  if(on)showStreet(nearest(p.x,p.z,views).i);
  else {$('pano').removeAttribute('src');world.resize();last=performance.now();schedule()}
 }
+$('couple').onclick=()=>{
+ if(mode==='dual'){street(true);return}
+ mode='dual';body.dataset.mode=mode;stop();hush(false);
+ $('stop').disabled=true;$('couple').querySelector('span').textContent='Foto saja';
+ const closest=nearest(p.x,p.z,views);
+ if(closest.i!==Number($('stop').value))showStreet(closest.i);
+ last=performance.now();world.resize();schedule();canvas.focus({preventScroll:true});
+};
 $('real').onclick=()=>{if(mode!=='street')street(true)};
-$('explore').onclick=()=>{if(mode==='street')street(false)};
+$('explore').onclick=()=>{if(mode!=='walk')street(false)};
 $('back').onclick=()=>street(false);
 
 const stick=$('stick');
@@ -93,16 +101,16 @@ function handleStick(e){
  $('thumb').style.transform='translate('+joy.x*40+'px,'+joy.y*40+'px)'
 }
 stick.onpointerdown=e=>{
- if(joy.id!==null||mode!=='walk')return;
- e.preventDefault();cancelGoal();joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);handleStick(e)
+ if(joy.id!==null||mode==='street')return;
+ e.preventDefault();canvas.focus({preventScroll:true});cancelGoal();joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);handleStick(e)
 };
 stick.onpointermove=handleStick;
 stick.onpointercancel=stick.onpointerup=stick.onlostpointercapture=e=>{if(joy.id===e.pointerId)releaseStick()};
 function pinchDistance(){const [a,b]=[...fingers.values()];return dist(a.x-b.x,a.y-b.y)}
 function aim(y,pitch){p.yaw+=y;p.pitch=clamp(p.pitch+pitch,p.first?-1.14:-.26,p.first?1.18:.99)}
 canvas.onpointerdown=e=>{
- if(!ready||mode!=='walk')return;
- canvas.setPointerCapture(e.pointerId);
+ if(!ready||mode==='street')return;
+ canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,start:performance.now(),movement:0});
  if(fingers.size===2){dragPinch=pinchDistance();fingers.forEach(v=>v.movement=100)}
 };
@@ -133,7 +141,7 @@ document.addEventListener('visibilitychange',()=>{
 const directions=['KeyW','KeyS','KeyA','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||!ready||dialogOpen())return;
- if(e.code==='Escape'&&mode==='street'){street(false);return}
+ if(e.code==='Escape'&&mode!=='walk'){street(false);return}
  if(mode==='street')return;
  if(directions.includes(e.code)){
   e.preventDefault();keys.add(e.code);cancelGoal();return
@@ -177,14 +185,18 @@ function hud(){
  if(dist(p.x-prevX,p.z-prevZ)<.01&&Math.abs(p.yaw-prevYaw)<.004)return;
  $('meters').textContent=Math.min(100,Math.round(dist(p.x,p.z)))+' m';
  $('roadName').textContent=currentRoad(p.x,p.z);drawMap($('mini'),p);
+ if(mode==='dual'){
+  const close=nearest(p.x,p.z,views),old=views[+$('stop').value];
+  if(close.i!==old.i && dist(p.x-old.x,p.z-old.z)-dist(p.x-close.x,p.z-close.z)>3)showStreet(close.i)
+ }
  prevYaw=p.yaw;prevX=p.x;prevZ=p.z
 }
 function schedule(){
- if(!raf&&ready&&mode==='walk'&&!document.hidden)raf=requestAnimationFrame(tick)
+ if(!raf&&ready&&mode!=='street'&&!document.hidden)raf=requestAnimationFrame(tick)
 }
 function tick(now){
  raf=0;
- if(mode!=='walk'||document.hidden||!ready)return;
+ if(mode==='street'||document.hidden||!ready)return;
  const dt=clamp((now-last)/1000,.0001,.15);last=now;total+=dt;
  if(!dialogOpen()){
   const n=Math.ceil(dt/.018);let travel=0;
@@ -194,7 +206,7 @@ function tick(now){
  schedule()
 }
 function fallback(error) {
- console.error('3D tidak tersedia',error);ready=false;world=null;
+ console.error('3D tidak tersedia',error);ready=false;world=null;$('couple').hidden=true;
  $('back').textContent='Coba lagi';$('explore').title='Coba lagi';
  $('svLabel').textContent='3D gagal dimuat. Coba lagi atau lihat panorama.';
  street(true);
