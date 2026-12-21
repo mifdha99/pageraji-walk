@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#192b2d">
+<meta name="description" content="Jelajahi 100 meter di sekitar pertigaan Jalan Gedong Papak, Pageraji, dengan karakter 3D atau buka panorama Street View.">
+<title>Pageraji Walk · Jelajah 3D</title>
+<link rel="icon" href="./icon.svg">
+<link rel="preload" as="font" href="./assets/jakarta.woff2" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="./assets/three.js">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+ <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m6 12 1-4 5-1 3 5 4 1M12 8l-2 6 4 3 1 5m-6-6-1 3-4 2"/></symbol>
+ <symbol id="i-street" viewBox="0 0 24 24"><path d="M8 7C4 7.4 2 8.3 2 10v7c0 3 20 3 20 0v-7c0-1.7-2.3-2.7-6-3M2 10c0 3.8 20 3.8 20 0M9 4l3 3-3 3"/></symbol>
+ <symbol id="i-views" viewBox="0 0 24 24"><path d="M5 10H3V4h6m6 0h6v6m0 4v6h-6m-6 0H3v-6"/><circle cx="12" cy="9" r="2"/><path d="M8 17a4 4 0 0 1 8 0"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.3-7 10-7 10 7 10 7-3.3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H3v5m0 8v5h5m8 0h5v-5m0-8V3h-5"/></symbol>
+ <symbol id="i-small" viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5m0 8h-5v5M8 21v-5H3"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.6c-1.1.6-1.5 1.2-1.5 2m0 2.87v.1"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m2.6-9q5.5 6 0 12"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.65"/></symbol>
+ <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+ <symbol id="i-run" viewBox="0 0 24 24"><circle cx="17" cy="4" r="2"/><path d="m6.5 9.5 2-3 5 1L17 12h4m-8-4-4 7 5 2-1 5m-5-9-2 4H2"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 11 13M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="m7 15 5-5 5 5"/></symbol>
+</svg>
+<main id="play" aria-label="Jelajah Pageraji">
+ <canvas id="view" aria-label="Dunia 3D Pageraji. Gunakan tombol WASD, tombol panah atau joystick."></canvas>
+ <div class="vignette"></div>
+ <div class="top">
+  <div class="identity"><img src="./icon.svg" width="46" height="46" alt=""><div><h1>Pageraji <span>Walk</span></h1><div class="place"><span id="roadName">Jl. Gedong Papak</span> · Banyumas</div></div></div>
+  <nav class="modes glass" aria-label="Pilih tampilan">
+   <button id="explore" aria-pressed="true"><svg><use href="#i-cube"/></svg>Jelajah 3D</button>
+   <button id="real" aria-pressed="false"><svg><use href="#i-street"/></svg>Street View</button>
+  </nav>
+  <div class="buttons">
+   <button class="glass circle" id="sound" title="Suara alam (M)" aria-label="Aktifkan suara alam" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
+   <button class="glass circle" id="help" title="Cara bermain (H)" aria-label="Cara bermain"><svg><use href="#i-help"/></svg></button>
+   <button class="glass circle" id="full" title="Layar penuh (F)" aria-label="Layar penuh"><svg><use href="#i-full"/></svg></button>
+  </div>
+ </div>
+ <section class="hud">
+  <div id="radarBox">
+   <button id="map" aria-label="Buka peta dan pilih titik" title="Peta dan titik jelajah (P)"><canvas id="mini" width="448" height="448"></canvas><span class="north">U</span></button>
+   <div class="distance glass"><svg><use href="#i-pin"/></svg><b id="meters">0 m</b><span>/ 100 m</span></div>
+  </div>
+  <a class="attribution" rel="noopener" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>
+  <div class="shortcuts glass">
+   <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Jalan</span>
+   <span><kbd>Shift</kbd> Lari</span>
+   <span><svg><use href="#i-mouse"/></svg> Putar kamera</span>
+  </div>
+  <div class="actions">
+   <button class="glass circle" title="Kembali ke awal (R)" id="reset" aria-label="Kembali ke titik awal"><svg><use href="#i-locate"/></svg></button>
+   <button class="glass circle" title="Ubah sudut pandang (C)" id="camera" aria-label="Lihat dari mata karakter"><svg><use href="#i-eye"/></svg></button>
+   <button class="circle mobile" id="run" title="Lari" aria-label="Mode lari" aria-pressed="false"><svg><use href="#i-run"/></svg></button>
+  </div>
+  <div class="mobile" id="stick" role="group" aria-label="Geser untuk berjalan">
+   <svg><use href="#i-up"/></svg><svg><use href="#i-up"/></svg><svg><use href="#i-up"/></svg><svg><use href="#i-up"/></svg><div id="thumb"></div>
+  </div>
+  <output class="glass" id="toast" role="status" hidden></output>
+ </section>
+ <section class="viewer" hidden>
+  <div class="frame"><iframe id="pano" title="Google Street View" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div class="panoBar">
+   <span id="svLabel"><svg><use href="#i-street"/></svg> Panorama asli</span>
+   <select id="stop" aria-label="Titik awal panorama"></select>
+   <a id="openMap" target="_blank" rel="noopener"><span>Google Maps</span><svg><use href="#i-open"/></svg></a>
+   <button id="back"><svg><use href="#i-walk"/></svg>Kembali ke 3D</button>
+  </div>
+ </section>
+ <div class="loader"><img src="./icon.svg" alt="" width="60" height="60"><strong>Pageraji Walk</strong><div class="progress"><i></i></div><small id="progressLabel">Menyiapkan jalan…</small></div>
+</main>
+<dialog id="guide">
+ <div class="dialogHead"><h2>Cara menjelajah</h2><button class="circle close" aria-label="Tutup"><svg><use href="#i-close"/></svg></button></div>
+ <p class="note">Jalan Gedong Papak · radius 100 m</p>
+ <div class="row"><svg><use href="#i-walk"/></svg><p><b>Berjalan dan berlari</b>Geser joystick atau tekan WASD / panah. Tekan tombol lari di HP atau tahan Shift. Ketuk jalan untuk menuju titik itu.</p></div>
+ <div class="row"><svg><use href="#i-eye"/></svg><p><b>Melihat sekeliling</b>Geser layar untuk memutar kamera. Cubit dengan dua jari atau gulir untuk mengatur jarak. Tombol mata atau C mengganti sudut pandang.</p></div>
+ <div class="row"><svg><use href="#i-locate"/></svg><p><b>Pilih lokasi</b>Ketuk peta kecil untuk lompat ke ruas lain. Tekan tombol bidik atau R untuk kembali ke pertigaan.</p></div>
+ <div class="row"><svg><use href="#i-street"/></svg><p><b>Melihat foto asli</b>Street View membuka panorama Google terdekat dari tujuh titik. Gerakan di dalam foto terpisah dari karakter. Batas 100 m berlaku di mode 3D.</p></div>
+ <p class="caption">Model 3D adalah ilustrasi berdasarkan data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Bangunan dan vegetasi diperkirakan.</p>
+ <button class="primary close">Lanjutkan</button>
+</dialog>
+<dialog id="picker">
+ <div class="dialogHead"><h2>Peta Pageraji</h2><button class="circle close" aria-label="Tutup"><svg><use href="#i-close"/></svg></button></div>
+ <p class="note">Pilih titik untuk memindahkan karakter.</p>
+ <canvas id="big" width="800" height="800" aria-label="Peta area 100 meter"></canvas><div id="places"></div>
+ <a class="caption" target="_blank" href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a>
+</dialog>
+<noscript>Aktifkan JavaScript untuk menjalankan Pageraji Walk.</noscript>
+<script type="module" src="./main.js"></script>
+</body></html>
