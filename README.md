@@ -29,11 +29,11 @@ Setiap satuan ruang horizontal mewakili satu meter. Model memakai tiga ruas jala
 
 ## Menjalankan proyek
 
-Tidak ada tahap kompilasi server. Dari direktori proyek, jalankan `python3 -m http.server 8080` lalu buka [localhost](http://localhost:8080/). Gunakan browser yang mendukung WebGL 2. Panorama memerlukan koneksi ke Google Maps. GitHub Pages menggunakan direktori utama branch `main`.
+Tidak ada tahap kompilasi server. Dari direktori proyek, jalankan `python3 -m http.server 8080` lalu buka [localhost](http://localhost:8080/). WebGL 2 dipakai bila tersedia. Jika dinonaktifkan, renderer Canvas memakai prosesor untuk menggambar model yang sama. Kecepatan dan tingkat detail bergantung pada perangkat. Panorama memerlukan koneksi ke Google Maps. GitHub Pages menggunakan direktori utama branch `main`.
 
 - `area.js` berisi koordinat lokal, dengan X positif ke timur dan Z positif ke selatan.
 - `geo.js` mengatur jari-jari, pusat, arah jalan, halangan, dan titik pindah.
-- `world.js`, `terrain.js`, `kit.js`, `garden.js`, dan `buildings.js` membentuk pemandangan. `walker.js` mengatur sendi dan langkah karakter.
+- `world.js`, `terrain.js`, `kit.js`, `garden.js`, dan `buildings.js` membentuk pemandangan. `cpu.js` merender geometri pada perangkat tanpa WebGL 2. `walker.js` mengatur sendi dan langkah karakter.
 - `main.js` mengatur input, gerak, dan tampilan. `street.js` memuat pilihan panorama resmi. `radar.js` menggambar peta.
 - `node tests/geo.mjs` menguji batas lingkaran, jumlah titik panorama, dan posisi awal.
 
